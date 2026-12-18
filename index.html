@@ -224,6 +224,95 @@ const API="https://btc-spotter-api.corneliusdraper03.workers.dev";
 const $=id=>document.getElementById(id);
 
 let markets15Data=[],marketsHourlyData=[],selectedPeriod=300,soundOn=false,lastSignal="WAIT",audioContext=null,btcPriceNow=null,refreshBusy=false;
+// CONFIRMED SIGNAL ALERT ENGINE
+let signalCandidate = "WAIT";
+let signalConfirmations = 0;
+let lastAlertKey = "";
+let notificationsEnabled = false;
+
+const CONFIRMATION_CHECKS = 3;
+
+function updateNotificationStatus(message, color="yellow") {
+  const el = $("notificationStatus");
+  el.textContent = message;
+  el.className = color;
+}
+
+async function enablePhoneNotifications() {
+  if (!("Notification" in window)) {
+    updateNotificationStatus("Not supported in this browser", "red");
+    return;
+  }
+
+  try {
+    const permission = await Notification.requestPermission();
+
+    if (permission === "granted") {
+      notificationsEnabled = true;
+      updateNotificationStatus("Notifications ENABLED", "green");
+
+      new Notification("BTC Spotter Pro", {
+        body: "Phone alerts are ready. Watching for confirmed setups."
+      });
+    } else {
+      notificationsEnabled = false;
+      updateNotificationStatus("Permission not granted", "red");
+    }
+  } catch (e) {
+    updateNotificationStatus("Notification setup failed", "red");
+  }
+}
+
+function sendSignalAlert(signal, market) {
+  const ticker = market?.ticker || market?.title || "BTC market";
+  const key = ticker + "|" + signal;
+
+  if (key === lastAlertKey) return;
+
+  lastAlertKey = key;
+
+  const message = signal + " confirmed after 3 checks. Review the live Kalshi contract before entering.";
+
+  // Sound alert
+  playChime();
+
+  // Browser notification
+  if (
+    notificationsEnabled &&
+    "Notification" in window &&
+    Notification.permission === "granted"
+  ) {
+    new Notification("BTC SPOTTER: " + signal, {
+      body: message,
+      tag: key
+    });
+  }
+
+  $("signalReason").textContent = message;
+}
+
+function confirmSignalAlert(signal, market) {
+  if (signal !== "BUY YES" && signal !== "BUY NO") {
+    signalCandidate = "WAIT";
+    signalConfirmations = 0;
+    return;
+  }
+
+  if (signal === signalCandidate) {
+    signalConfirmations++;
+  } else {
+    signalCandidate = signal;
+    signalConfirmations = 1;
+  }
+
+  $("signalTag").textContent =
+    "CONFIRMING " + signalConfirmations + "/" + CONFIRMATION_CHECKS;
+
+  if (signalConfirmations >= CONFIRMATION_CHECKS) {
+    $("signalTag").textContent = "CONFIRMED SETUP";
+    sendSignalAlert(signal, market);
+  }
+}
 let candleChart=null,candleSeries=null,volumeSeries=null,emaFastSeries=null,emaSlowSeries=null,currentCandles=[],analysisCandles=[],priceLines={},candleLoading=false,analysisLoading=false,chartHasLoaded=false;
 
 const money=n=>Number(n).toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2});
