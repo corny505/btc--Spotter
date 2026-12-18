@@ -188,6 +188,21 @@ footer{text-align:center;color:#71839c;font-size:10px;padding:20px}
 
 <section class="card">
  <div class="row"><h2>Alerts & Connections</h2><span class="tag">MANUAL CONTROL</span></div>
+<div class="row">
+  <button id="soundToggle">Sound OFF</button>
+  <button id="testSound">Test Chime</button>
+</div>
+
+<div class="row" style="margin-top:10px">
+  <button id="enableNotifications" class="active">
+    Enable Phone Alerts
+  </button>
+  <span class="muted" id="notificationStatus">Notifications OFF</span>
+</div>
+
+<div class="warning">
+  Alerts require BTC Spotter to be running. On iPhone, browser notifications generally require adding the site to your Home Screen and enabling notifications.
+</div>
  <div class="row"><button id="soundToggle">Sound OFF</button><button id="testSound">Test Chime</button></div>
  <hr>
  <div class="row"><span class="muted">BTC price feed</span><strong id="diagBTC">Checking</strong></div>
