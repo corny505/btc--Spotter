@@ -1,34 +1,218 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1220"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="BTC Spotter"><title>BTC Spotter — Kalshi</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BTC Spotter</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#121d2e;--line:#24344c;--muted:#91a4bd;--text:#eef5ff;--green:#39d98a;--red:#ff667a;--amber:#ffca68;--blue:#76a9ff}*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#101c30,var(--bg) 340px);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 15px calc(24px + env(safe-area-inset-bottom));max-width:720px;margin-inline:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:18px 2px 12px}.brand{font-weight:800;letter-spacing:.3px;font-size:19px}.pill{font-size:11px;border:1px solid var(--line);border-radius:30px;padding:6px 9px;color:var(--green)}h1{font-size:27px;margin:8px 0 4px}p.sub{color:var(--muted);margin:0 0 18px;font-size:13px}.card{background:rgba(18,29,46,.96);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 10px 30px #0002}.label{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:1px}.price{font-size:34px;font-weight:800;margin:5px 0}.row{display:flex;justify-content:space-between;gap:12px;align-items:center}.muted{color:var(--muted)}.small{font-size:12px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#0c1728;border:1px solid var(--line);border-radius:13px;padding:12px}.stat b{display:block;font-size:17px;margin-top:4px}.status{font-weight:800;font-size:19px;margin:8px 0}.green{color:var(--green)}.red{color:var(--red)}.amber{color:var(--amber)}button,select{font:inherit;border-radius:12px;border:1px solid var(--line);background:#1b2b43;color:var(--text);padding:12px}button{cursor:pointer}button.primary{background:#d7e6ff;color:#091323;border:0;font-weight:800}button:disabled{opacity:.45}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.actions button{flex:1}.market{width:100%;margin-top:10px}.signal{border-left:3px solid var(--amber);padding-left:11px;margin-top:12px}.signal.good{border-color:var(--green)}.signal.bad{border-color:var(--red)}.marketTitle{font-weight:700;line-height:1.35;margin:8px 0}.tag{display:inline-block;border:1px solid var(--line);padding:4px 7px;border-radius:7px;font-size:11px;color:var(--muted)}.divider{height:1px;background:var(--line);margin:13px 0}.notice{font-size:12px;line-height:1.5;color:var(--muted)}.hidden{display:none}.foot{color:var(--muted);font-size:11px;line-height:1.5;text-align:center;padding:12px}.log{max-height:160px;overflow:auto;font-size:12px;color:var(--muted)}select{width:100%;margin-top:8px}.toast{position:fixed;bottom:18px;left:15px;right:15px;max-width:690px;margin:auto;background:#233854;border:1px solid #48658a;padding:12px 14px;border-radius:12px;display:none;z-index:4}.dot{width:8px;height:8px;background:var(--green);display:inline-block;border-radius:50%;margin-right:6px}.approval{background:#0b1728;border:1px dashed #547099;border-radius:12px;padding:12px;margin-top:10px}
-</style></head>
+*{box-sizing:border-box}
+body{margin:0;background:#080d18;color:#f4f7ff;font-family:Arial,sans-serif;padding:20px}
+.container{max-width:850px;margin:auto}
+h1{margin-bottom:5px;color:#f4b942}
+.sub{color:#9ba9c3;margin-top:0}
+.card{background:#121c2e;border:1px solid #263650;border-radius:14px;padding:18px;margin:16px 0}
+.price{font-size:34px;font-weight:bold}
+.green{color:#43d69b}
+.muted{color:#9ba9c3;font-size:13px}
+input{width:100%;padding:14px;border-radius:9px;border:1px solid #354967;background:#080d18;color:white;font-size:18px;margin-top:8px}
+.market{border-top:1px solid #293951;padding:16px 0}
+.market h3{margin:5px 0 12px}
+.buttons{display:flex;gap:10px}
+button{flex:1;border:0;border-radius:9px;padding:13px;font-weight:bold;font-size:15px;cursor:pointer}
+.yes{background:#126b51;color:white}
+.no{background:#873c4a;color:white}
+button.selected{outline:3px solid #f4b942}
+.result{background:#080d18;border-radius:9px;padding:12px;margin-top:12px;line-height:1.7}
+#markets{margin-top:15px}
+.error{color:#ff8888}
+</style>
+</head>
 <body>
-<div class="top"><div class="brand">₿ BTC SPOTTER</div><div class="pill">APPROVAL REQUIRED</div></div>
-<h1>Your Kalshi market radar</h1><p class="sub">BTC target contracts · $50 reference bankroll · $2 proposed risk cap</p>
-<section class="card"><div class="row"><div class="label">Bitcoin spot · BTC/USD</div><span class="tag" id="connection">Connecting…</span></div><div class="price" id="btcPrice">—</div><div class="row small"><span id="btcChange" class="muted">Waiting for price feed</span><span id="updated" class="muted">—</span></div><div class="divider"></div><div class="stats"><div class="stat"><span class="label">1-minute move</span><b id="move1m">—</b></div><div class="stat"><span class="label">5-minute move</span><b id="move5m">—</b></div></div></section>
-<section class="card"><div class="row"><div><div class="label">Market signal</div><div class="status amber" id="signal">COLLECTING DATA</div></div><span class="tag" id="confidence">Not enough data</span></div><div id="signalReason" class="notice">The bot is collecting BTC price snapshots and scanning open Kalshi contracts.</div><div class="signal" id="flipBox"><b id="flipTitle">Flip monitor: warming up</b><div class="notice" id="flipReason">A flip warning needs multiple observations. It is not a prediction guarantee.</div></div></section>
-<section class="card"><div class="row"><div><div class="label">Open BTC target markets</div><div class="small muted" id="marketCount">Not scanned yet</div></div><button id="refreshBtn">Refresh</button></div><select id="marketSelect"><option value="">Finding open BTC target markets…</option></select><div id="marketDetails" class="hidden"><div class="marketTitle" id="marketTitle"></div><div class="row small"><span class="tag" id="marketClose">Close: —</span><span class="tag" id="marketTicker">—</span></div><div class="divider"></div><div class="stats"><div class="stat"><span class="label">Indicative YES buy</span><b id="yesAsk">—</b></div><div class="stat"><span class="label">Indicative NO buy</span><b id="noAsk">—</b></div></div><div class="signal" id="entryBox"><b id="entryTitle">Waiting for market data</b><div class="notice" id="entryReason">Quotes are indicative, not guaranteed executable prices.</div></div><div class="approval"><div class="label">Trade review · no order will be sent</div><div class="row" style="margin-top:8px"><span id="suggestion">No setup yet</span><b id="riskLabel">Max risk $2.00</b></div><div class="actions"><button id="reviewYes" disabled>Review YES</button><button id="reviewNo" disabled>Review NO</button></div><div class="notice" id="approvalText">Review creates a paper-trade preview only. This app has no trading credentials and cannot place orders.</div></div></div></section>
-<section class="card"><div class="row"><div><div class="label">Alerts</div><b>Entry & flip notifications</b></div><button id="notifyBtn">Enable alerts</button></div><p class="notice">Alerts can appear while this dashboard is open. iPhone may suspend background tabs; reliable closed-app push alerts need a hosted push service.</p><div class="actions"><button id="pauseBtn">Pause monitoring</button><button id="scanBtn">Scan now</button></div><div class="divider"></div><div class="label">Recent activity</div><div class="log" id="activity">Bot started. No trade has been placed.</div></section>
-<div class="foot">Analysis is heuristic, not a calibrated probability forecast. Short-term momentum can reverse quickly. Verify market rules, settlement source, spread, fees and liquidity in Kalshi before any decision. No automatic trading.</div><div class="toast" id="toast"></div>
+<div class="container">
+<h1>BTC SPOTTER</h1>
+<p class="sub">Bitcoin market watch</p>
+
+<div class="card">
+<div class="muted">LIVE BITCOIN PRICE</div>
+<div class="price" id="btcPrice">Loading...</div>
+<div class="muted" id="btcStatus">Connecting to Coinbase</div>
+</div>
+
+<div class="card">
+<h2>Your position calculator</h2>
+<label for="amount">Your dollar amount</label>
+<input id="amount" type="number" min="0.01" step="0.01" value="10" placeholder="Enter any amount">
+<div class="result" id="calculation">
+Choose YES or NO on a market below to estimate your position.
+</div>
+<p class="muted">Estimates exclude fees. No real orders are placed.</p>
+</div>
+
+<div class="card">
+<h2>Open Kalshi BTC markets</h2>
+<div class="muted" id="marketStatus">Loading markets...</div>
+<div id="markets"></div>
+</div>
+</div>
+
 <script>
-const KALSHI='https://external-api.kalshi.com/trade-api/v2';const COINBASE='https://api.coinbase.com/api/v3/brokerage/market/products/BTC-USD/ticker';const $=id=>document.getElementById(id);let samples=[],markets=[],selected=null,book=null,monitor=true,notify=false,lastAlert='',lastSignal='';const money=n=>n==null?'—':'$'+Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});const cents=n=>n==null?'—':(Number(n)*100).toFixed(1)+'¢';
-function log(s){let el=$('activity');el.textContent=new Date().toLocaleTimeString()+' · '+s+'\n'+el.textContent;el.textContent=el.textContent.slice(0,1800)}function toast(s){let t=$('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',4000)}function pct(a,b){return b?((a-b)/b*100):0}function fmtPct(x){return (x>=0?'+':'')+x.toFixed(3)+'%'}
-async function json(url){let r=await fetch(url,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);return r.json()}
-async function getSpot(){let d=await json(COINBASE);let p=Number(d?.trades?.[0]?.price||d?.price||d?.best_bid||0);if(!p)throw Error('BTC price missing');let now=Date.now();samples.push({t:now,p});samples=samples.filter(x=>now-x.t<12*60*1000);$('btcPrice').textContent=money(p);$('updated').textContent='Updated '+new Date().toLocaleTimeString();$('connection').innerHTML='<span class="dot"></span>Live feed';$('btcChange').textContent='Coinbase BTC/USD spot';let old1=samples.find(x=>now-x.t>=55000),old5=samples.find(x=>now-x.t>=4.5*60000);let m1=old1?pct(p,old1.p):null,m5=old5?pct(p,old5.p):null;$('move1m').textContent=m1==null?'Collecting…':fmtPct(m1);$('move5m').textContent=m5==null?'Collecting…':fmtPct(m5);$('move1m').className=m1>=0?'green':'red';$('move5m').className=m5>=0?'green':'red';return {p,m1,m5}}
-function isTarget(m){let s=[m.title,m.subtitle,m.ticker,m.event_ticker].join(' ').toLowerCase();return /(bitcoin|\bbtc\b)/i.test(s)&&/(above|below|greater|less|higher|lower|price|reach|close|hit)/i.test(s)}
-async function scanMarkets(){let d=await json(KALSHI+'/markets?status=open&limit=1000');markets=(d.markets||[]).filter(isTarget);let sel=$('marketSelect'),old=sel.value;sel.innerHTML='';if(!markets.length){sel.innerHTML='<option value="">No matching open BTC target markets found</option>';$('marketCount').textContent='0 matching markets';$('marketDetails').classList.add('hidden');return}markets.forEach((m,i)=>{let o=document.createElement('option');o.value=String(i);o.textContent=(m.title||m.ticker||'BTC market').slice(0,95);sel.appendChild(o)});$('marketCount').textContent=markets.length+' matching open market(s) · first page';sel.value=markets.some((m)=>m.ticker===old)?String(markets.findIndex(m=>m.ticker===old)):'0';await loadSelected()}
-async function loadSelected(){let i=Number($('marketSelect').value);selected=markets[i];if(!selected)return;$('marketDetails').classList.remove('hidden');$('marketTitle').textContent=selected.title||selected.subtitle||selected.ticker;$('marketClose').textContent='Close: '+(selected.close_time?new Date(selected.close_time).toLocaleString():'not listed');$('marketTicker').textContent=selected.ticker;let d=await json(KALSHI+'/markets/'+encodeURIComponent(selected.ticker)+'/orderbook?depth=10');book=d.orderbook_fp||d.orderbook||{};let yes=book.yes_dollars||[],no=book.no_dollars||[];let yb=yes.length?Number(yes[yes.length-1][0]):null,nb=no.length?Number(no[no.length-1][0]):null;let ya=nb==null?null:1-nb,na=yb==null?null:1-yb;$('yesAsk').textContent=cents(ya);$('noAsk').textContent=cents(na);evaluateSignal(ya,na)}
-function evaluateSignal(ya,na){let now=Date.now(),recent=samples.filter(x=>now-x.t<6*60000),p=recent.at(-1)?.p;let a=recent.find(x=>now-x.t>=55000),b=recent.find(x=>now-x.t>=4.5*60000);let m1=a&&p?pct(p,a.p):null,m5=b&&p?pct(p,b.p):null;let direction=m1==null||m5==null?'FLAT':m1>0.015&&m5>0.02?'UP':m1<-.015&&m5<-.02?'DOWN':'MIXED';let reversal=(m1!=null&&m5!=null&&Math.sign(m1)!==Math.sign(m5)&&Math.abs(m1)>.015&&Math.abs(m5)>.025);let title=direction==='UP'?'BTC momentum leaning UP':direction==='DOWN'?'BTC momentum leaning DOWN':direction==='MIXED'?'Mixed / wait':'Collecting momentum';let advice='WAIT';let reason='Need more price history before evaluating a setup.';let side=null,ask=null;if(direction==='UP'){advice='WATCH YES';reason='Short- and medium-window momentum are both positive. Check target distance, contract pricing and spread before considering YES.';side='YES';ask=ya}else if(direction==='DOWN'){advice='WATCH NO';reason='Short- and medium-window momentum are both negative. Check target distance, contract pricing and spread before considering NO.';side='NO';ask=na}else if(direction==='MIXED'){reason='Short and medium momentum are not aligned. Waiting is preferable to forcing an entry.'}
-if(reversal){$('flipTitle').textContent='POSSIBLE MOMENTUM FLIP';$('flipTitle').className='red';$('flipReason').textContent='The 1-minute move is opposing the 5-minute move. This is an early warning only; wait for confirmation.';advice='FLIP RISK — WAIT';side=null;reason='Momentum has diverged. Avoid chasing either side until it aligns again.'}else{$('flipTitle').textContent='No confirmed flip pattern';$('flipTitle').className='green';$('flipReason').textContent='No clear short-term reversal pattern in the sampled data. This does not rule out a sudden move.'}
-let edge=ask==null?null:(ask>0&&ask<1?ask:null);if(side&&edge!=null){$('suggestion').textContent='Possible '+side+' setup · indicative '+cents(edge);$('reviewYes').disabled=side!=='YES';$('reviewNo').disabled=side!=='NO';$('entryTitle').textContent=advice;$('entryReason').textContent=reason+' This is a momentum watch, not proof the contract is underpriced.'}else{$('suggestion').textContent='No approved setup';$('reviewYes').disabled=true;$('reviewNo').disabled=true;$('entryTitle').textContent=advice;$('entryReason').textContent=reason}
-$('signal').textContent=advice;$('signal').className='status '+(advice.includes('WATCH')?'green':advice.includes('FLIP')?'red':'amber');$('confidence').textContent=direction==='MIXED'||direction==='FLAT'?'Low / unconfirmed':'Directional alignment only';$('signalReason').textContent=reason;
-if((reversal||side)&&advice!==lastSignal){let msg=reversal?'Possible BTC momentum flip detected':('BTC '+side+' watch signal');alertUser(msg);lastSignal=advice}}
-function alertUser(msg){if(msg===lastAlert)return;lastAlert=msg;log(msg);if(notify&&'Notification'in window&&Notification.permission==='granted'){try{new Notification('BTC Spotter',{body:msg})}catch(e){}}toast(msg)}
-function preview(side){let price=side==='YES'?Number(($('yesAsk').textContent||'').replace('¢',''))/100:Number(($('noAsk').textContent||'').replace('¢',''))/100;if(!Number.isFinite(price)||price<=0||price>=1){toast('No usable indicative price for '+side);return}let contracts=Math.floor(2/price);if(contracts<1){toast('One contract exceeds the $2 risk cap');return}let cost=contracts*price;$('approvalText').textContent='PAPER PREVIEW ONLY: '+side+' × '+contracts+' at '+cents(price)+'. Approx. cost $'+cost.toFixed(2)+', gross payout $'+contracts.toFixed(2)+'. Fees/slippage not included. No live order was sent.';log('Reviewed '+side+' paper idea · '+contracts+' contracts · approx $'+cost.toFixed(2));toast('Paper preview ready. No trade placed.')}
-$('reviewYes').onclick=()=>preview('YES');$('reviewNo').onclick=()=>preview('NO');$('marketSelect').onchange=()=>loadSelected().catch(e=>toast('Market quote error: '+e.message));$('refreshBtn').onclick=()=>refresh();$('scanBtn').onclick=()=>refresh();$('pauseBtn').onclick=()=>{monitor=!monitor;$('pauseBtn').textContent=monitor?'Pause monitoring':'Resume monitoring';log(monitor?'Monitoring resumed':'Monitoring paused')};$('notifyBtn').onclick=async()=>{if(!('Notification'in window)){toast('Notifications are not supported in this browser context');return}let p=await Notification.requestPermission();notify=p==='granted';$('notifyBtn').textContent=notify?'Alerts enabled':'Enable alerts';toast(notify?'Alerts enabled while app is active':'Notification permission not granted')};
-async function refresh(){try{let spot=await getSpot();if(!markets.length)await scanMarkets();else if(selected)await loadSelected();else await scanMarkets();if(spot.p&&samples.length>2)log('BTC '+money(spot.p)+' · market scan refreshed')}catch(e){$('connection').textContent='Feed issue';$('connection').className='tag red';$('signalReason').textContent='Could not refresh: '+e.message+' · Tap Refresh to retry.';log('Refresh error: '+e.message)}}
-refresh();setInterval(()=>{if(monitor)refresh()},15000);
-</script></body></html>
+const API = "https://btc-spotter-api.corneliusdraper03.workers.dev";
+
+let selectedMarket = null;
+let selectedSide = null;
+let selectedPrice = null;
+
+function money(value) {
+  return Number(value).toLocaleString("en-US", {
+    style:"currency", currency:"USD"
+  });
+}
+
+function getPrice(market, side) {
+  const dollars = side === "YES"
+    ? market.yes_ask_dollars
+    : market.no_ask_dollars;
+
+  const cents = side === "YES"
+    ? market.yes_ask
+    : market.no_ask;
+
+  if (dollars !== undefined && dollars !== null) {
+    return Number(dollars);
+  }
+  if (cents !== undefined && cents !== null) {
+    return Number(cents) / 100;
+  }
+  return null;
+}
+
+async function loadBitcoin() {
+  try {
+    const response = await fetch(API + "/api/btc");
+    if (!response.ok) throw new Error("Price unavailable");
+    const data = await response.json();
+    const price = Number(data.data.amount);
+    document.getElementById("btcPrice").textContent = money(price);
+    document.getElementById("btcStatus").textContent = "Live Coinbase spot price";
+  } catch (error) {
+    document.getElementById("btcPrice").textContent = "Unavailable";
+    document.getElementById("btcStatus").textContent = error.message;
+  }
+}
+
+function chooseMarket(market, side, button) {
+  selectedMarket = market;
+  selectedSide = side;
+  selectedPrice = getPrice(market, side);
+
+  document.querySelectorAll(".buttons button").forEach(b => {
+    b.classList.remove("selected");
+  });
+  button.classList.add("selected");
+  calculate();
+}
+
+function calculate() {
+  const amount = Number(document.getElementById("amount").value);
+  const output = document.getElementById("calculation");
+
+  if (!selectedMarket || !selectedSide) {
+    output.textContent = "Choose YES or NO on a market below.";
+    return;
+  }
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    output.textContent = "Enter a dollar amount greater than zero.";
+    return;
+  }
+
+  if (selectedPrice === null || selectedPrice <= 0 || selectedPrice >= 1) {
+    output.textContent = "A valid ask price is not available for this selection.";
+    return;
+  }
+
+  const contracts = Math.floor(amount / selectedPrice);
+  const cost = contracts * selectedPrice;
+  const payout = contracts;
+  const profit = payout - cost;
+
+  output.innerHTML =
+    "<strong>" + selectedSide + "</strong> — " +
+    selectedMarket.title + "<br>" +
+    "Ask price: " + money(selectedPrice) + "<br>" +
+    "Your amount: " + money(amount) + "<br>" +
+    "Estimated contracts: " + contracts + "<br>" +
+    "Estimated cost: " + money(cost) + "<br>" +
+    "Potential payout: " + money(payout) + "<br>" +
+    "Potential profit: " + money(profit);
+}
+
+async function loadMarkets() {
+  const container = document.getElementById("markets");
+  const status = document.getElementById("marketStatus");
+
+  try {
+    const response = await fetch(API + "/api/kalshi/markets");
+    if (!response.ok) throw new Error("Markets unavailable");
+
+    const data = await response.json();
+    const markets = data.markets || [];
+
+    container.innerHTML = "";
+
+    if (!markets.length) {
+      status.textContent = "No matching open BTC markets found.";
+      return;
+    }
+
+    status.textContent = markets.length + " markets loaded";
+
+    markets.forEach(market => {
+      const item = document.createElement("div");
+      item.className = "market";
+
+      const title = document.createElement("h3");
+      title.textContent = market.title || market.subtitle || market.ticker;
+      item.appendChild(title);
+
+      const ticker = document.createElement("div");
+      ticker.className = "muted";
+      ticker.textContent = market.ticker || "";
+      item.appendChild(ticker);
+
+      const buttons = document.createElement("div");
+      buttons.className = "buttons";
+
+      ["YES", "NO"].forEach(side => {
+        const price = getPrice(market, side);
+        const button = document.createElement("button");
+        button.className = side === "YES" ? "yes" : "no";
+        button.textContent = side + " · " +
+          (price === null ? "Unavailable" : Math.round(price * 100) + "¢");
+        button.disabled = price === null || price <= 0 || price >= 1;
+        button.addEventListener("click", () => {
+          chooseMarket(market, side, button);
+        });
+        buttons.appendChild(button);
+      });
+
+      item.appendChild(buttons);
+      container.appendChild(item);
+    });
+  } catch (error) {
+    status.textContent = "Could not load markets: " + error.message;
+    status.className = "error";
+  }
+}
+
+document.getElementById("amount").addEventListener("input", calculate);
+
+loadBitcoin();
+loadMarkets();
+setInterval(loadBitcoin, 15000);
+setInterval(loadMarkets, 30000);
+</script>
+</body>
+</html>
+
