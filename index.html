@@ -193,7 +193,7 @@ async function loadBTC(){
   const response = await fetch(API+"/api/btc");
   if(!response.ok) throw new Error("BTC price unavailable");
   const data = await response.json();
-  const price = Number(data.price || data.amount || data);
+  const price = Number(data.data?.amount ?? data.price ?? data.amount ?? data);
   if(!Number.isFinite(price)) throw new Error("Invalid BTC price");
   $("btcPrice").textContent = money(price);
   $("lastUpdated").textContent = new Date().toLocaleTimeString();
