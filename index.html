@@ -3,512 +3,419 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BTC Spotter</title>
 <style>
-:root {
-  --bg:#080d17; --panel:#111b2b; --line:#25364e;
-  --text:#edf3ff; --muted:#8fa1bb; --green:#22c995;
-  --red:#f16c7b; --gold:#f3bd55; --blue:#6da9ff;
-}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);
-font-family:Arial,sans-serif;padding:18px}
-main{max-width:1000px;margin:auto}
+body{margin:0;background:#080e18;color:#e8eef8;font-family:Arial,sans-serif;padding:16px}
 header{display:flex;justify-content:space-between;align-items:center;gap:10px}
-h1{color:var(--gold);font-size:25px;letter-spacing:2px;margin:8px 0}
-h2{font-size:18px;margin:0 0 14px}
-h3{font-size:15px;margin:8px 0}
-p{line-height:1.5}
-.muted{color:var(--muted);font-size:12px}
-.card{background:var(--panel);border:1px solid var(--line);
-border-radius:14px;padding:17px;margin:14px 0}
-.price{font-size:35px;font-weight:bold;margin:8px 0}
-.green{color:var(--green)} .red{color:var(--red)}
-.gold{color:var(--gold)} .blue{color:var(--blue)}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.stat{background:#0b1422;padding:12px;border-radius:10px}
-.stat strong{display:block;font-size:18px;margin-top:5px}
-button,select,input{font:inherit}
-button{background:#20334d;color:var(--text);border:1px solid #344c6a;
-border-radius:8px;padding:10px 13px;cursor:pointer}
-button:disabled{opacity:.4}
-button.active{background:#285a4c;border-color:var(--green)}
-input,select{background:#091321;color:white;border:1px solid #344c6a;
-border-radius:8px;padding:12px;width:100%;margin:7px 0}
+h1{font-size:25px;margin:8px 0;color:#fff}
+h2{font-size:17px;margin:0 0 14px}
+.card{background:#111c2c;border:1px solid #26364b;border-radius:14px;padding:16px;margin:14px 0}
+.muted{color:#91a1b7;font-size:13px}
+.price{font-size:34px;font-weight:bold;margin:8px 0}
+.green{color:#38d996}.red{color:#ff687b}.yellow{color:#ffd166}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{font-size:11px;color:#9db4d1;border:1px solid #34465f;border-radius:20px;padding:5px 9px}
+button,input,select{font-size:15px;border-radius:9px;border:1px solid #34465f;padding:10px;background:#17263a;color:#fff}
+button{cursor:pointer}
+button.active{background:#2876d5;border-color:#2876d5}
+button:active{opacity:.8}
+.periods{display:flex;gap:7px;margin:12px 0}
+.periods button{flex:1;padding:9px 4px}
 canvas{width:100%;height:220px;display:block}
-.periods{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
-.periods button{padding:8px 12px;font-size:12px}
-.market{border-top:1px solid var(--line);padding:14px 0}
-.market:first-child{border-top:0}
-.sides{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
-.side{background:#0b1422;padding:12px;border-radius:9px}
-.side strong{font-size:21px;display:block;margin:5px 0}
-.signal{font-size:22px;font-weight:bold;margin:8px 0}
-.tag{font-size:11px;color:var(--muted)}
-.result{background:#091321;border-radius:9px;padding:13px;
-line-height:1.8;margin-top:12px;font-size:14px}
-footer{color:var(--muted);font-size:11px;text-align:center;padding:18px}
-@media(max-width:520px){
- body{padding:12px}.grid{grid-template-columns:1fr 1fr}
- .price{font-size:29px}
-}
+.market{border-top:1px solid #29384d;padding:13px 0}
+.market:first-of-type{border-top:0}
+.market-title{font-size:14px;font-weight:bold;margin-bottom:9px}
+.quotes{display:flex;gap:9px}
+.quote{flex:1;background:#192a40;border-radius:9px;padding:10px;text-align:center}
+.quote strong{display:block;font-size:20px;margin-top:5px}
+input{width:100%;margin:7px 0}
+select{width:100%;margin:7px 0}
+.big-signal{font-size:23px;font-weight:bold;margin:8px 0}
+button.full{width:100%;margin-top:8px}
+hr{border:0;border-top:1px solid #29384d;margin:13px 0}
+footer{text-align:center;color:#71839c;font-size:12px;padding:18px}
 </style>
 </head>
 <body>
-<main>
 
 <header>
   <div>
-    <h1>BTC SPOTTER</h1>
-    <div class="muted">BITCOIN MARKET INTELLIGENCE</div>
+    <h1>₿ BTC SPOTTER</h1>
+    <div class="muted">Bitcoin market decision dashboard</div>
   </div>
-  <div class="green" id="connection">CONNECTING...</div>
+  <span class="tag" id="connection">CONNECTING</span>
 </header>
 
 <section class="card">
-  <div class="muted">BITCOIN SPOT PRICE</div>
+  <div class="muted">BITCOIN SPOT PRICE · COINBASE</div>
   <div class="price" id="btcPrice">Loading...</div>
   <div class="row">
-    <span id="btcChange" class="muted">Collecting price data...</span>
-    <span class="muted" id="updated">--</span>
+    <span class="muted" id="priceChange">Collecting price history...</span>
+    <span class="muted" id="lastUpdated">--</span>
   </div>
 </section>
 
 <section class="card">
   <div class="row">
-    <h2>Bitcoin price chart</h2>
+    <h2>Bitcoin Price Chart</h2>
     <span class="tag">LIVE DATA</span>
   </div>
-  <div class="periods" id="periods">
+  <div class="periods">
     <button data-period="1">1M</button>
     <button data-period="5" class="active">5M</button>
     <button data-period="15">15M</button>
     <button data-period="60">1H</button>
   </div>
-  <canvas id="chart"></canvas>
-  <div class="muted" id="chartInfo">Waiting for price history...</div>
-</section>
-
-<section class="card">
-  <h2>Market intelligence</h2>
-  <div class="grid">
-    <div class="stat">
-      <span class="muted">BTC MOMENTUM</span>
-      <strong id="momentum">Collecting...</strong>
-    </div>
-    <div class="stat">
-      <span class="muted">PRICE MOVEMENT</span>
-      <strong id="movement">--</strong>
-    </div>
-  </div>
-  <div class="result" id="analysis">
-    Collecting enough Bitcoin price history to analyze momentum.
-  </div>
-  <p class="muted">
-    Momentum is calculated from recent spot-price observations.
-    It is not a probability of winning a Kalshi contract.
-  </p>
+  <canvas id="btcChart"></canvas>
+  <div class="muted" id="chartStatus">Collecting price observations...</div>
 </section>
 
 <section class="card">
   <div class="row">
-    <h2>15-minute markets</h2>
-    <span class="tag" id="shortCount">Loading...</span>
+    <h2>Market Momentum</h2>
+    <span class="tag">DATA-BASED</span>
   </div>
-  <div id="shortMarkets">Loading markets...</div>
+  <div class="big-signal yellow" id="signal">WAIT</div>
+  <div id="signalReason" class="muted">Waiting for enough BTC price history to evaluate momentum.</div>
+  <hr>
+  <div class="row">
+    <span class="muted">1-minute movement</span>
+    <strong id="move1">--</strong>
+  </div>
+  <div class="row">
+    <span class="muted">5-minute movement</span>
+    <strong id="move5">--</strong>
+  </div>
+  <div class="row">
+    <span class="muted">15-minute movement</span>
+    <strong id="move15">--</strong>
+  </div>
+  <p class="muted">Momentum is a directional indicator, not a prediction or guarantee. Check the market's strike price, spread, and remaining time before making a decision.</p>
 </section>
 
 <section class="card">
   <div class="row">
-    <h2>Hourly markets</h2>
-    <span class="tag" id="hourCount">Loading...</span>
+    <h2>15-Minute Kalshi Markets</h2>
+    <span class="tag" id="count15">--</span>
   </div>
-  <div id="hourMarkets">Loading markets...</div>
-</section>
-
-<section class="card">
-  <h2>Trade calculator</h2>
-  <label class="muted" for="amount">YOUR DOLLAR AMOUNT</label>
-  <input id="amount" type="number" min="0.01" step="0.01" value="10">
-  <label class="muted" for="contractPrice">CONTRACT ASK PRICE (CENTS)</label>
-  <input id="contractPrice" type="number" min="1" max="99"
-  step="1" placeholder="Enter price in cents">
-  <button id="calculate" style="width:100%">Calculate position</button>
-  <div class="result" id="calculation">
-    Enter an amount and contract price to calculate a position.
-  </div>
+  <div id="markets15" class="muted">Loading markets...</div>
 </section>
 
 <section class="card">
   <div class="row">
-    <div>
-      <h2>Sound alerts</h2>
-      <div class="muted">Trading-terminal notification chimes</div>
-    </div>
-    <button id="soundToggle">SOUND OFF</button>
+    <h2>Hourly Kalshi Markets</h2>
+    <span class="tag" id="countHourly">--</span>
   </div>
-  <div class="row" style="margin-top:14px">
-    <button id="testSound">Test chime</button>
-    <span class="muted">Alerts require sound to be enabled.</span>
-  </div>
+  <div id="marketsHourly" class="muted">Loading markets...</div>
 </section>
 
 <section class="card">
-  <h2>System status</h2>
-  <div class="muted" id="systemStatus">Starting...</div>
-  <div class="row" style="margin-top:12px">
-    <span class="muted">Automatic refresh: 15 seconds</span>
-    <button id="refresh">Refresh now</button>
+  <h2>Custom Bet Calculator</h2>
+  <div class="muted">Enter the amount you want to risk. There is no preset $2 limit.</div>
+  <label class="muted">Amount to spend ($)</label>
+  <input id="betAmount" type="number" min="0.01" step="0.01" value="10">
+  <label class="muted">Contract price (cents)</label>
+  <input id="contractPrice" type="number" min="1" max="99" value="50">
+  <div class="row">
+    <span class="muted">Estimated contracts</span>
+    <strong id="contracts">20</strong>
   </div>
+  <div class="row">
+    <span class="muted">Potential payout</span>
+    <strong id="payout">$20.00</strong>
+  </div>
+  <div class="row">
+    <span class="muted">Potential profit before fees</span>
+    <strong class="green" id="profit">$10.00</strong>
+  </div>
+  <div class="muted">Estimates exclude Kalshi fees and assume contracts settle at $1 each if correct.</div>
 </section>
 
-<footer>
-  BTC SPOTTER · Experimental market analysis · Not financial advice.
-  No real trades are submitted by this dashboard.
-</footer>
-</main>
+<section class="card">
+  <div class="row">
+    <h2>Sound Alerts</h2>
+    <button id="soundToggle">Sound OFF</button>
+  </div>
+  <div class="muted">Get a chime when the momentum direction changes.</div>
+  <button class="full" id="testSound">Test Chime</button>
+</section>
+
+<button class="full active" id="refresh">↻ Refresh Dashboard</button>
+<div class="muted" style="text-align:center;margin-top:12px" id="status">Starting BTC Spotter...</div>
+<footer>BTC Spotter · Decision support only · No automatic trades</footer>
 
 <script>
 const API = "https://btc-spotter-api.corneliusdraper03.workers.dev";
-
-let history = [];
-let selectedPeriod = 5;
-let shortMarkets = [];
-let hourlyMarkets = [];
-let soundEnabled = false;
-let audioContext = null;
-let previousSignal = "";
-
 const $ = id => document.getElementById(id);
-const money = n => Number(n).toLocaleString("en-US", {
-  style:"currency",currency:"USD"
-});
 
-function ask(m, side) {
-  const dollars = side === "yes" ? m.yes_ask_dollars : m.no_ask_dollars;
-  const cents = side === "yes" ? m.yes_ask : m.no_ask;
-  if (dollars != null) return Number(dollars);
-  if (cents != null) return Number(cents)/100;
+let historyData = [];
+let selectedPeriod = 5;
+let soundOn = false;
+let lastSignal = "WAIT";
+let audioContext = null;
+
+function money(n){
+  return Number(n).toLocaleString("en-US",{
+    style:"currency",currency:"USD"
+  });
+}
+
+function getPrice(m){
+  if(m.yes_ask_dollars != null) return Number(m.yes_ask_dollars)*100;
+  if(m.yes_ask != null) return Number(m.yes_ask);
+  if(m.yes_bid_dollars != null) return Number(m.yes_bid_dollars)*100;
+  if(m.yes_bid != null) return Number(m.yes_bid);
   return null;
 }
 
-function bid(m, side) {
-  const dollars = side === "yes" ? m.yes_bid_dollars : m.no_bid_dollars;
-  const cents = side === "yes" ? m.yes_bid : m.no_bid;
-  if (dollars != null) return Number(dollars);
-  if (cents != null) return Number(cents)/100;
-  return null;
+function playChime(){
+  if(!soundOn) return;
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if(!audioContext) audioContext = new AC();
+    const oscillator = audioContext.createOscillator();
+    const gain = audioContext.createGain();
+    oscillator.connect(gain);
+    gain.connect(audioContext.destination);
+    oscillator.type = "sine";
+    oscillator.frequency.value = 880;
+    gain.gain.setValueAtTime(.15,audioContext.currentTime);
+    gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+.35);
+    oscillator.start();
+    oscillator.stop(audioContext.currentTime+.35);
+  }catch(e){}
 }
 
-async function loadBitcoin() {
-  try {
-    const r = await fetch(API + "/api/btc");
-    if (!r.ok) throw Error("Bitcoin feed unavailable");
-    const d = await r.json();
-    const price = Number(d.data.amount);
-    if (!Number.isFinite(price)) throw Error("Invalid Bitcoin price");
-
-    history.push({time:Date.now(),price});
-    if(history.length > 2500) history.shift();
-
-    $("btcPrice").textContent = money(price);
-    $("updated").textContent = new Date().toLocaleTimeString();
-    $("connection").textContent = "API ONLINE";
-    $("connection").className = "green";
-
-    updateAnalysis();
-    drawChart();
-  } catch(e) {
-    $("connection").textContent = "API ERROR";
-    $("connection").className = "red";
-    $("btcPrice").textContent = "Unavailable";
-    $("systemStatus").textContent = e.message;
-  }
+async function loadBTC(){
+  const response = await fetch(API+"/api/btc");
+  if(!response.ok) throw new Error("BTC price unavailable");
+  const data = await response.json();
+  const price = Number(data.price || data.amount || data);
+  if(!Number.isFinite(price)) throw new Error("Invalid BTC price");
+  $("btcPrice").textContent = money(price);
+  $("lastUpdated").textContent = new Date().toLocaleTimeString();
+  historyData.push({time:Date.now(),price});
+  historyData = historyData.filter(p=>p.time>Date.now()-65*60000);
+  drawChart();
+  analyze();
 }
 
-function getMovement(minutes) {
-  const cutoff = Date.now() - minutes*60000;
-  const points = history.filter(p => p.time >= cutoff);
-  if(points.length < 3) return null;
-  const first = points[0].price;
-  const last = points[points.length-1].price;
-  return {change:last-first,percent:(last-first)/first*100,
-          samples:points.length};
-}
-
-function updateAnalysis() {
-  const m = getMovement(5);
-  if(!m) {
-    $("momentum").textContent = "COLLECTING";
-    $("movement").textContent = history.length + " samples";
-    $("btcChange").textContent = "Building price history";
-    $("analysis").textContent =
-      "BTC Spotter needs more observations before evaluating momentum.";
-    return;
-  }
-
-  const threshold = 0.025;
-  let signal = "WAIT";
-  let reason = "Recent movement is too small to establish a clear direction.";
-
-  if(m.percent > threshold) {
-    signal = "BULLISH MOMENTUM";
-    reason = "Bitcoin has risen over the recent five-minute observation window.";
-  } else if(m.percent < -threshold) {
-    signal = "BEARISH MOMENTUM";
-    reason = "Bitcoin has fallen over the recent five-minute observation window.";
-  }
-
-  $("momentum").textContent = signal;
-  $("momentum").className =
-    signal==="BULLISH MOMENTUM"?"green":
-    signal==="BEARISH MOMENTUM"?"red":"gold";
-  $("movement").textContent =
-    (m.percent>=0?"+":"")+m.percent.toFixed(4)+"%";
-  $("movement").className = m.percent>=0?"green":"red";
-  $("btcChange").textContent =
-    (m.change>=0?"+":"")+money(m.change)+" over 5 minutes";
-
-  $("analysis").innerHTML =
-    "<strong>"+signal+"</strong><br>"+reason+
-    "<br>Observed change: "+m.percent.toFixed(4)+"%"+
-    "<br>Observations: "+m.samples+
-    "<br><br><strong>Contract decision: WAIT</strong>"+
-    "<br>Spot momentum alone cannot establish whether YES or NO is correctly priced. "+
-    "Check each contract's exact wording, strike, time remaining and order book.";
-}
-
-function drawChart() {
-  const canvas = $("chart");
+function drawChart(){
+  const canvas = $("btcChart");
   const rect = canvas.getBoundingClientRect();
+  if(rect.width < 10) return;
   const ratio = window.devicePixelRatio || 1;
   canvas.width = rect.width*ratio;
   canvas.height = 220*ratio;
   const ctx = canvas.getContext("2d");
-  ctx.scale(ratio,ratio);
-
+  ctx.setTransform(ratio,0,0,ratio,0,0);
   const w=rect.width,h=220;
   ctx.clearRect(0,0,w,h);
-  ctx.strokeStyle="#26364b";
+
+  ctx.strokeStyle="#29394f";
   ctx.lineWidth=1;
   for(let i=1;i<=4;i++){
     const y=i*h/5;
-    ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0,y);
+    ctx.lineTo(w,y);
+    ctx.stroke();
   }
 
   const cutoff=Date.now()-selectedPeriod*60000;
-  const pts=history.filter(p=>p.time>=cutoff);
-  if(pts.length<2) {
-    $("chartInfo").textContent="Chart is collecting observations. Keep BTC Spotter open.";
+  const pts=historyData.filter(p=>p.time>=cutoff);
+
+  if(pts.length<2){
+    $("chartStatus").textContent="Chart is collecting observations. Keep BTC Spotter open.";
     return;
   }
 
-  const vals=pts.map(p=>p.price);
-  let min=Math.min(...vals),max=Math.max(...vals);
-  if(max===min){max+=1;min-=1}
-  const pad=(max-min)*0.12;
-  min-=pad;max+=pad;
-
-  const coords=pts.map((p,i)=>({
-    x:i/(pts.length-1)*w,
-    y:h-((p.price-min)/(max-min))*h
-  }));
-
-  const last=coords[coords.length-1];
-  const grad=ctx.createLinearGradient(0,0,0,h);
-  grad.addColorStop(0,"rgba(34,201,149,.24)");
-  grad.addColorStop(1,"rgba(34,201,149,0)");
+  const prices=pts.map(p=>p.price);
+  const min=Math.min(...prices);
+  const max=Math.max(...prices);
+  const range=max-min || 1;
 
   ctx.beginPath();
-  ctx.moveTo(coords[0].x,coords[0].y);
-  coords.forEach(p=>ctx.lineTo(p.x,p.y));
-  ctx.lineTo(last.x,h);ctx.lineTo(0,h);ctx.closePath();
-  ctx.fillStyle=grad;ctx.fill();
-
-  ctx.beginPath();
-  coords.forEach((p,i)=>{
-    if(i===0)ctx.moveTo(p.x,p.y);
-    else ctx.lineTo(p.x,p.y);
+  pts.forEach((p,i)=>{
+    const x=i/(pts.length-1)*w;
+    const y=h-((p.price-min)/range)*(h-25)-12;
+    if(i===0) ctx.moveTo(x,y);
+    else ctx.lineTo(x,y);
   });
-  ctx.strokeStyle="#22c995";
+  ctx.strokeStyle="#38d996";
   ctx.lineWidth=2.5;
   ctx.stroke();
 
-  ctx.fillStyle="#22c995";
-  ctx.beginPath();ctx.arc(last.x,last.y,4,0,Math.PI*2);ctx.fill();
-
-  $("chartInfo").textContent =
-    pts.length+" observations · "+money(vals[0])+
-    " → "+money(vals[vals.length-1]);
+  $("chartStatus").textContent=
+    pts.length+" observations · Low "+money(min)+" · High "+money(max);
 }
 
-function renderMarkets(markets,target,countId) {
-  const box=$(target);
-  box.innerHTML="";
-  $(countId).textContent=markets.length+" markets";
+function movement(minutes){
+  const now=historyData[historyData.length-1];
+  if(!now) return null;
+  const target=now.time-minutes*60000;
+  let old=null;
+  for(const p of historyData){
+    if(p.time<=target) old=p;
+  }
+  if(!old) return null;
+  return ((now.price-old.price)/old.price)*100;
+}
 
-  if(!markets.length) {
-    box.textContent="No open markets returned.";
+function showMove(id,value){
+  const el=$(id);
+  if(value===null){
+    el.textContent="Collecting data";
+    el.className="muted";
+  }else{
+    el.textContent=(value>=0?"+":"")+value.toFixed(3)+"%";
+    el.className=value>=0?"green":"red";
+  }
+}
+
+function analyze(){
+  const m1=movement(1);
+  const m5=movement(5);
+  const m15=movement(15);
+  showMove("move1",m1);
+  showMove("move5",m5);
+  showMove("move15",m15);
+
+  let signal="WAIT";
+  let reason="Not enough price history yet. Keep the dashboard open while it collects data.";
+
+  if(m5!==null && m15!==null){
+    if(m5>0.04 && m15>0.04){
+      signal="UPWARD MOMENTUM";
+      reason="BTC is rising over both the 5-minute and 15-minute windows. Compare this movement with the market strike and YES price.";
+    }else if(m5<-.04 && m15<-.04){
+      signal="DOWNWARD MOMENTUM";
+      reason="BTC is falling over both the 5-minute and 15-minute windows. Compare this movement with the market strike and NO price.";
+    }else{
+      reason="The short-term and longer-term movements do not show a strong matching direction. Waiting is more cautious.";
+    }
+  }
+
+  $("signal").textContent=signal;
+  $("signal").className="big-signal "+(signal==="UPWARD MOMENTUM"?"green":signal==="DOWNWARD MOMENTUM"?"red":"yellow");
+  $("signalReason").textContent=reason;
+
+  if(signal!==lastSignal && signal!=="WAIT") playChime();
+  lastSignal=signal;
+}
+
+function renderMarkets(markets,target,countTarget){
+  $(countTarget).textContent=(markets||[]).length+" markets";
+  if(!markets || !markets.length){
+    $(target).textContent="No open markets returned.";
     return;
   }
 
-  markets.forEach(m=>{
+  $(target).innerHTML="";
+  markets.slice(0,12).forEach(m=>{
+    const title=m.title || m.subtitle || m.ticker || "Bitcoin market";
+    const yes=getPrice(m);
+    const noAsk=m.no_ask_dollars!=null?Number(m.no_ask_dollars)*100:
+      m.no_ask!=null?Number(m.no_ask):null;
+    const yesText=yes===null?"--":yes.toFixed(1)+"¢";
+    const noText=noAsk===null?"--":noAsk.toFixed(1)+"¢";
     const item=document.createElement("div");
     item.className="market";
-
-    const title=document.createElement("h3");
-    title.textContent=m.title||m.subtitle||m.ticker||"Bitcoin market";
-    item.appendChild(title);
-
-    const ticker=document.createElement("div");
-    ticker.className="muted";
-    ticker.textContent=m.ticker||"";
-    item.appendChild(ticker);
-
-    const sides=document.createElement("div");
-    sides.className="sides";
-
-    ["yes","no"].forEach(side=>{
-      const p=ask(m,side);
-      const b=bid(m,side);
-      const panel=document.createElement("div");
-      panel.className="side";
-
-      const label=document.createElement("span");
-      label.className="muted";
-      label.textContent=side.toUpperCase();
-      panel.appendChild(label);
-
-      const value=document.createElement("strong");
-      value.textContent=p==null?"Ask unavailable":Math.round(p*100)+"¢";
-      panel.appendChild(value);
-
-      const bidText=document.createElement("div");
-      bidText.className="muted";
-      bidText.textContent=b==null?"Bid unavailable":"Bid "+Math.round(b*100)+"¢";
-      panel.appendChild(bidText);
-
-      sides.appendChild(panel);
-    });
-
-    item.appendChild(sides);
-
-    const details=document.createElement("div");
-    details.className="muted";
-    details.style.marginTop="9px";
-    details.textContent=
-      "Close: "+(m.close_time?new Date(m.close_time).toLocaleString():"Not provided")+
-      " · Liquidity: "+(m.liquidity!=null?m.liquidity:"N/A");
-    item.appendChild(details);
-
-    box.appendChild(item);
+    const heading=document.createElement("div");
+    heading.className="market-title";
+    heading.textContent=title;
+    const quotes=document.createElement("div");
+    quotes.className="quotes";
+    const y=document.createElement("div");
+    y.className="quote";
+    y.innerHTML='<span class="muted">YES</span><strong class="green"></strong>';
+    y.querySelector("strong").textContent=yesText;
+    const n=document.createElement("div");
+    n.className="quote";
+    n.innerHTML='<span class="muted">NO</span><strong class="red"></strong>';
+    n.querySelector("strong").textContent=noText;
+    quotes.append(y,n);
+    item.append(heading,quotes);
+    if(m.close_time){
+      const time=document.createElement("div");
+      time.className="muted";
+      time.style.marginTop="8px";
+      time.textContent="Closes: "+new Date(m.close_time).toLocaleString();
+      item.append(time);
+    }
+    $(target).append(item);
   });
 }
 
-async function loadMarket(path,target,countId) {
-  try {
-    const r=await fetch(API+path);
-    if(!r.ok)throw Error("Market feed unavailable");
-    const d=await r.json();
-    const markets=d.markets||[];
-    renderMarkets(markets,target,countId);
-    if(path.includes("hourly"))hourlyMarkets=markets;
-    else shortMarkets=markets;
-  } catch(e) {
-    $(target).textContent="Could not load markets: "+e.message;
-    $(countId).textContent="Feed error";
-  }
+async function loadMarkets(path,target,count){
+  const response=await fetch(API+path);
+  if(!response.ok) throw new Error("Market service unavailable");
+  const data=await response.json();
+  renderMarkets(data.markets||[],target,count);
 }
 
-function calculate() {
-  const amount=Number($("amount").value);
-  const cents=Number($("contractPrice").value);
-  const output=$("calculation");
-
-  if(!Number.isFinite(amount)||amount<=0||
-     !Number.isFinite(cents)||cents<=0||cents>=100) {
-    output.textContent="Enter a valid amount and contract price between 1 and 99 cents.";
-    return;
-  }
-
-  const price=cents/100;
-  const contracts=Math.floor(amount/price);
-  const cost=contracts*price;
-  output.innerHTML=
-    "Estimated contracts: <strong>"+contracts+"</strong><br>"+
-    "Estimated cost: <strong>"+money(cost)+"</strong><br>"+
-    "Maximum payout if correct: <strong>"+money(contracts)+"</strong><br>"+
-    "Potential profit before fees: <strong>"+money(contracts-cost)+"</strong><br>"+
-    "Unspent amount: "+money(amount-cost);
+function calculate(){
+  const amount=Math.max(0,Number($("betAmount").value)||0);
+  const cents=Math.min(99,Math.max(1,Number($("contractPrice").value)||1));
+  const cost=cents/100;
+  const contracts=Math.floor(amount/cost);
+  const spent=contracts*cost;
+  const payout=contracts;
+  $("contracts").textContent=contracts;
+  $("payout").textContent=money(payout);
+  $("profit").textContent=money(payout-spent);
 }
 
-function playTone(freq,duration,delay=0) {
-  if(!soundEnabled)return;
-  try {
-    audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();
-    if(audioContext.state==="suspended")audioContext.resume();
-    const osc=audioContext.createOscillator();
-    const gain=audioContext.createGain();
-    osc.type="sine";
-    osc.frequency.value=freq;
-    gain.gain.setValueAtTime(.0001,audioContext.currentTime+delay);
-    gain.gain.exponentialRampToValueAtTime(.12,audioContext.currentTime+delay+.025);
-    gain.gain.exponentialRampToValueAtTime(.0001,audioContext.currentTime+delay+duration);
-    osc.connect(gain);gain.connect(audioContext.destination);
-    osc.start(audioContext.currentTime+delay);
-    osc.stop(audioContext.currentTime+delay+duration+.03);
-  } catch(e) {}
-}
+$("betAmount").addEventListener("input",calculate);
+$("contractPrice").addEventListener("input",calculate);
 
-function chime() {
-  playTone(660,.22);
-  playTone(880,.28,.18);
-}
+document.querySelectorAll("[data-period]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    document.querySelectorAll("[data-period]").forEach(b=>b.classList.remove("active"));
+    button.classList.add("active");
+    selectedPeriod=Number(button.dataset.period);
+    drawChart();
+  });
+});
 
 $("soundToggle").addEventListener("click",()=>{
-  soundEnabled=!soundEnabled;
-  $("soundToggle").textContent=soundEnabled?"SOUND ON":"SOUND OFF";
-  $("soundToggle").classList.toggle("active",soundEnabled);
-  if(soundEnabled)chime();
+  soundOn=!soundOn;
+  $("soundToggle").textContent=soundOn?"Sound ON":"Sound OFF";
+  if(soundOn) playChime();
 });
 
 $("testSound").addEventListener("click",()=>{
-  if(!soundEnabled) {
-    $("systemStatus").textContent="Turn sound on before testing the chime.";
-    return;
+  const wasOn=soundOn;
+  soundOn=true;
+  playChime();
+  soundOn=wasOn;
+});
+
+async function refresh(){
+  $("status").textContent="Refreshing data...";
+  try{
+    await loadBTC();
+    await Promise.all([
+      loadMarkets("/api/kalshi/markets","markets15","count15"),
+      loadMarkets("/api/kalshi/hourly","marketsHourly","countHourly")
+    ]);
+    $("connection").textContent="CONNECTED";
+    $("connection").style.color="#38d996";
+    $("status").textContent="Updated successfully · "+new Date().toLocaleTimeString();
+  }catch(error){
+    $("connection").textContent="CONNECTION ISSUE";
+    $("status").textContent=error.message+" · Try refreshing.";
   }
-  chime();
-});
-
-$("calculate").addEventListener("click",calculate);
-$("refresh").addEventListener("click",refreshAll);
-
-$("periods").addEventListener("click",e=>{
-  const b=e.target.closest("button[data-period]");
-  if(!b)return;
-  selectedPeriod=Number(b.dataset.period);
-  document.querySelectorAll("#periods button").forEach(x=>x.classList.remove("active"));
-  b.classList.add("active");
-  drawChart();
-});
-
-function refreshAll() {
-  loadBitcoin();
-  loadMarket("/api/kalshi/markets","shortMarkets","shortCount");
-  loadMarket("/api/kalshi/hourly","hourMarkets","hourCount");
-  $("systemStatus").textContent="Refreshing data...";
 }
 
-async function start() {
-  await refreshAll();
-  $("systemStatus").textContent="Dashboard running. Market data refreshes every 15 seconds.";
-  setInterval(refreshAll,15000);
-}
-
+$("refresh").addEventListener("click",refresh);
 window.addEventListener("resize",drawChart);
-start();
+
+calculate();
+refresh();
+setInterval(refresh,10000);
 </script>
 </body>
 </html>
