@@ -37,6 +37,15 @@ button.selected{outline:3px solid #f4b942}
 <div class="muted">LIVE BITCOIN PRICE</div>
 <div class="price" id="btcPrice">Loading...</div>
 <div class="muted" id="btcStatus">Connecting to Coinbase</div>
+
+<div class="card">
+  <h2>Bitcoin Price Chart</h2>
+  <div class="muted">Live price tracking · 15-second updates</div>
+  <canvas id="btcChart" width="800" height="260"
+    style="width:100%;height:220px;display:block;margin-top:15px;">
+  </canvas>
+  <div class="muted" id="chartStatus">Waiting for price data...</div>
+</div>
 </div>
 
 <div class="card">
