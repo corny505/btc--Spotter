@@ -41,6 +41,7 @@ input:focus,select:focus{outline:2px solid #438fe0}
 .periods{display:flex;gap:6px;margin:12px 0;overflow-x:auto}
 .periods button{flex:1;min-width:47px;padding:9px 5px;font-size:11px}
 #chart{height:370px;width:100%;border-radius:10px;overflow:hidden}
+.chart-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
 .legend{display:flex;gap:13px;flex-wrap:wrap;margin:12px 0;font-size:10px;color:#b8c8dd}
 .legend span{display:flex;align-items:center;gap:5px}
 .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
@@ -71,7 +72,18 @@ footer{text-align:center;color:#71839c;font-size:10px;padding:20px}
 .score-track i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd166,#35dfa0);border-radius:20px}
 .score-row{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);margin-top:14px}
 .diagnostics{font-size:12px}
-footer{border-top:1px solid var(--line);margin-top:8px}
+.steelers-badge{
+display:flex;align-items:center;gap:7px;padding:7px 11px;
+border-radius:9px;background:linear-gradient(120deg,#151c29,#26354b);
+border:1px solid #52647c;font-weight:900;letter-spacing:1px;font-size:11px
+}
+.steelers-stars{color:#ffd166;font-size:15px;letter-spacing:2px}
+.motivation{
+background:linear-gradient(120deg,#182d48,#172238 55%,#302518);
+border:1px solid #6b5837;border-radius:15px;padding:17px;margin:13px 0;
+}
+.motivation strong{font-size:17px;letter-spacing:.5px}
+.motivation .quote-line{font-size:12px;color:#e3c98e;margin-top:7px;line-height:1.5}
 @media(max-width:850px){
  body{padding:11px}
  .dashboard{grid-template-columns:1fr}
@@ -98,8 +110,19 @@ footer{border-top:1px solid var(--line);margin-top:8px}
    <div class="muted">BITCOIN MARKET INTELLIGENCE TERMINAL</div>
   </div>
  </div>
- <span class="tag" id="connection">CONNECTING</span>
+ <div class="row">
+  <div class="steelers-badge">
+   <span class="steelers-stars">●●●</span>
+   <span>PITTSBURGH</span>
+  </div>
+  <span class="tag" id="connection">CONNECTING</span>
+ </div>
 </header>
+
+<section class="motivation">
+ <strong>BUILT DIFFERENT. STAY DISCIPLINED. 🏆</strong>
+ <div class="quote-line">Steelers mentality: patience, preparation, execution. Don't chase a trade. Wait for the right setup.</div>
+</section>
 
 <section class="hero">
  <div class="card hero-price">
@@ -145,6 +168,10 @@ footer{border-top:1px solid var(--line);margin-top:8px}
   <button data-period="14400">4h</button>
  </div>
  <div id="chart"></div>
+ <div class="chart-controls">
+  <span class="muted" id="chartViewStatus">Chart view ready</span>
+  <button id="liveChart" class="active">● LIVE</button>
+ </div>
  <div class="legend">
   <span><i class="dot" style="background:#e7b95d"></i>EMA 9</span>
   <span><i class="dot" style="background:#65aaff"></i>EMA 21</span>
@@ -294,6 +321,8 @@ let candleChart=null,candleSeries=null,volumeSeries=null;
 let emaFastSeries=null,emaSlowSeries=null;
 let currentCandles=[],analysisCandles=[],priceLines={};
 let candleLoading=false,analysisLoading=false;
+let chartHasLoaded=false;
+let userMovedChart=false;
 
 function money(n){
  return Number(n).toLocaleString("en-US",{style:"currency",currency:"USD",maximumFractionDigits:2});
@@ -359,7 +388,9 @@ function initChart(){
   grid:{vertLines:{color:"#263750"},horzLines:{color:"#263750"}},
   rightPriceScale:{borderColor:"#34465f"},
   timeScale:{borderColor:"#34465f",timeVisible:true},
-  crosshair:{mode:0}
+  crosshair:{mode:0},
+  handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:false},
+  handleScale:{mouseWheel:true,pinch:true,axisPressedMouseMove:true}
  });
  candleSeries=candleChart.addCandlestickSeries({
   upColor:"#35dfa0",downColor:"#ff647d",
@@ -377,6 +408,19 @@ function initChart(){
  emaSlowSeries=candleChart.addLineSeries({
   title:"EMA 21",color:"#65aaff",lineWidth:2,priceLineVisible:false
  });
+
+ candleChart.timeScale().subscribeVisibleTimeRangeChange(range=>{
+  if(!range)return;
+  const latest=currentCandles.length?currentCandles[currentCandles.length-1].time:null;
+  if(latest && range.to < latest-60){
+   userMovedChart=true;
+   $("chartViewStatus").textContent="HISTORICAL VIEW · tap LIVE to return";
+  }else{
+   userMovedChart=false;
+   $("chartViewStatus").textContent="LIVE VIEW";
+  }
+ });
+
  if(window.ResizeObserver){
   new ResizeObserver(()=>{
    if(candleChart)candleChart.applyOptions({width:el.clientWidth,height:el.clientHeight});
@@ -470,13 +514,32 @@ async function loadCandles(){
  try{
   let c=selectedPeriod===14400?aggregate4h(await fetchCoinbaseCandles(3600)):await fetchCoinbaseCandles(selectedPeriod);
   if(c.length<25)throw Error("Not enough historical candles");
+
+  // Save the user's visible time range before updating chart data.
+  const savedRange = chartHasLoaded ? candleChart?.timeScale().getVisibleRange() : null;
+
   currentCandles=c;
   let cl=c.map(x=>x.close),f=ema(cl,9),s=ema(cl,21);
   candleSeries?.setData(c.map(x=>({time:x.time,open:x.open,high:x.high,low:x.low,close:x.close})));
   volumeSeries?.setData(c.map(x=>({time:x.time,value:x.volume,color:x.close>=x.open?"#35dfa066":"#ff647d66"})));
   emaFastSeries?.setData(c.map((x,i)=>({time:x.time,value:f[i]})));
   emaSlowSeries?.setData(c.map((x,i)=>({time:x.time,value:s[i]})));
-  candleChart?.timeScale().fitContent();
+
+  // Fit the chart only on its first load. Later refreshes preserve the user's view.
+  if(candleChart){
+   const scale=candleChart.timeScale();
+   if(savedRange){
+    try{
+     scale.setVisibleRange(savedRange);
+    }catch(e){
+     // Keep the existing viewport rather than forcing a zoom reset.
+    }
+   }else if(!chartHasLoaded){
+    scale.fitContent();
+   }
+  }
+  chartHasLoaded=true;
+
   $("ema9").textContent=money(f.at(-1));
   $("ema21").textContent=money(s.at(-1));
   let rv=rsi(cl),mv=macd(cl);
@@ -581,7 +644,7 @@ function analyze(){
   if(remain<180||remain>900)blocks.push("Outside the preferred 3–15 minute entry window.");
   if(Math.abs(dist)<.05)blocks.push("BTC is too close to the opening target.");
   if(ys===null||ns===null)blocks.push("Valid bid/ask spreads are unavailable.");
-  if(ys!==null&&ys>8||ns!==null&&ns>8)blocks.push("One or both spreads are wider than 8 cents.");
+  if((ys!==null&&ys>8)||(ns!==null&&ns>8))blocks.push("One or both spreads are wider than 8 cents.");
   if(ya===null||na===null||ya<10||ya>75||na<10||na>75)blocks.push("Contract ask price is outside the 10–75 cent filter.");
 
   let windowOK=remain>=180&&remain<=900;
@@ -721,8 +784,20 @@ async function refresh(){
 document.querySelectorAll("[data-period]").forEach(b=>{
  b.addEventListener("click",()=>{
   document.querySelectorAll("[data-period]").forEach(x=>x.classList.remove("active"));
-  b.classList.add("active");selectedPeriod=Number(b.dataset.period);loadCandles();
+  b.classList.add("active");
+  selectedPeriod=Number(b.dataset.period);
+  chartHasLoaded=false;
+  userMovedChart=false;
+  $("chartViewStatus").textContent="Loading selected timeframe...";
+  loadCandles();
  });
+});
+$("liveChart").addEventListener("click",()=>{
+ if(candleChart){
+  candleChart.timeScale().scrollToRealTime();
+  userMovedChart=false;
+  $("chartViewStatus").textContent="LIVE VIEW";
+ }
 });
 $("betAmount").addEventListener("input",calculate);
 $("contractPrice").addEventListener("input",calculate);
